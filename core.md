@@ -19,7 +19,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 | A restructure that keeps behavior | `refactor` |
 | About to commit | `cleanup` |
 | About to push or open a PR | `preflight` |
-| Writing a PR, issue, commit message, or doc | `writing` |
+| Writing a PR, issue, commit message, or doc; or an email, reply, or message sent under the user's name, "write it like me" | `writing` for the first, `voice` for the second |
 | Reviewing code | `review` |
 | Responding to review comments | `address-review` |
 | PR status, CI, merging, release, "is it deployed" | `land` |

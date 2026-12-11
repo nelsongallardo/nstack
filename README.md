@@ -33,6 +33,7 @@ Agents that support Agent Skills can load the skills on demand. The plugins also
 | `verify-ui` | Drive the real app with playwright-cli. Generate a per-repo `verify-<app>` skill |
 | `incident-triage` | On-call verdict for a page, shift brief/summary/handoff, drills, alert patterns |
 | `learn` | Turn a repeated mistake into structure (a type, lint, or test), and prose last |
+| `voice` | Draft emails and messages in the user's own voice, from a profile of what they actually send |
 | `writing` | Docs, PRs, commits, and agent-facing prose |
 | `types-and-boundaries` | Parse at boundaries, model the domain, idempotency, concurrency |
 | `typescript` | TS rules, plus `references/patterns.md` and `references/react-next.md` |
