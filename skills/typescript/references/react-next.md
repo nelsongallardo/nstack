@@ -14,7 +14,7 @@ These rules come from bugs seen in production apps, plus pstack. The repo's own 
 
 - `await cookies()`, `await headers()`, `await params`, `await searchParams` on the server. In client pages, unwrap `params` with React `use()`.
 - Middleware (`middleware.ts`, or `proxy.ts` in Next 16) refreshes the session and routes. It is not where authorization happens. Its matcher must exclude public routes and static assets, which have broken in practice.
-- **Supabase SSR cookies:** in middleware, use the `getAll`/`setAll` pattern and write to both the request and the response. Dropping cookies there logs users out on refresh. On the server, call `getUser()` (which verifies the token) before trusting `getSession()`.
+- **Auth cookies in middleware:** write them to both the request and the response. Dropping cookies there logs users out on refresh. On the server, call `getUser()` (which verifies the token) before trusting `getSession()`.
 
 ## Data and errors
 

@@ -9,22 +9,19 @@ Write so a tired engineer understands it on the first read. A sentence that foll
 
 ## Pick the mode first
 
-Every doc is one of these. One document, one mode. Split and link rather than mixing.
+A document has one mode. When a draft mixes two, split it and link the parts.
 
-| Mode | Serves | Examples |
-|---|---|---|
-| Tutorial | Learning by doing | Onboarding, first-run guide |
-| How-to | A task at hand | Runbooks, "how to add a migration" |
-| Reference | Lookup while working | API, config, CLI flags. Only describe, and mirror the structure of the thing described |
-| Explanation | Understanding | ADRs, design rationale. The only mode where opinion belongs |
+- **Tutorial:** learning by doing, such as a first-run guide.
+- **How-to:** a task at hand, such as a runbook.
+- **Reference:** lookup while working, such as config or CLI flags. Only describe, and mirror the structure of the thing described.
+- **Explanation:** understanding, such as an ADR. The only mode where opinion belongs.
 
 ## Words
 
 - **The codebase is the word list.** Write the real symbol, file, flag, or command, not a synonym or description: "`budget.mjs` reads `budget.json`", not "the budget script reads its config".
 - **One name per thing, everywhere.** "The gate", "the ratchet", and "the budget check" for one thing teaches three things.
 - No invented jargon: "move", not "evacuate"; "a budget that only goes down", not "ratchet". No abstract metaphor nouns (substrate, vector, primitive, surface, flywheel, north star).
-- Be specific, not sterile. Write "a column rename fails the build", not "schema changes can cause issues". If a sentence could appear unchanged in another project's docs, it says nothing about this one.
-- Name the mechanism or a number, not a feeling.
+- Name the mechanism or a number, not a feeling: "a column rename fails the build", not "schema changes can cause issues". If a sentence could appear unchanged in another project's docs, it says nothing about this one.
 
 ## Sentences
 
@@ -43,7 +40,7 @@ Every doc is one of these. One document, one mode. Split and link rather than mi
 
 ## PRs, commits, issues
 
-- A PR body is a briefing a reviewer reads in under a minute. Use the `preflight` structure. Link logs, SHA lists, and metric tables. Don't paste them.
+- PR body: use the `preflight` structure. Link logs, SHA lists, and metric tables. Don't paste them.
 - Make every count or claim true at the commit that lands it. Include the command that regenerates it.
 - Bug-fix PRs: repro steps, root cause, before and after evidence, blast radius.
 - Issue titles state the symptom, never a guessed cause.
@@ -51,9 +48,9 @@ Every doc is one of these. One document, one mode. Split and link rather than mi
 
 ## Agent-facing prose (skills, AGENTS.md, briefs)
 
-Agent-facing prose has a higher bar than human prose, because every unhelpful sentence becomes an instruction some future agent follows.
+Every sentence here becomes an instruction some future agent follows, so cut any sentence that isn't one.
 
-- Prefer a concrete rule with its trigger ("when X, do Y") over a value ("be careful with X").
-- "Communicate clearly" is not a rule. "Short paragraphs. Tables when comparing options." is.
+- Write a concrete rule with its trigger ("when X, do Y"), not a value ("be careful with X"). "Communicate clearly" is not a rule. "Short paragraphs. Tables when comparing options." is.
+- Don't name an agent harness, a terminal tool, a browser driver, or a database engine in a skill. Say what the tool does ("another model", "a pane the user can see", "a browser-automation session", "the database"), so the rule survives a change of tool.
 - Cut anything a mechanism (a lint or script) could enforce, and build the mechanism instead (`learn`).
 - A skill's `description` decides whether it ever fires. Name the situations and the phrases a user would say.

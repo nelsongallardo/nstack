@@ -9,8 +9,8 @@ Write it for an agent: concrete names, IDs and paths beat prose.
 - Not covered → <what to do: ack and defer to day shift, reroute to X>.
 
 ## Where things are
-- Alerts / incidents: <PagerDuty / Opsgenie / ... ; MCP server or CLI name>
-- Metrics, logs, traces: <tool and how to query, e.g. "mcp__grafana__*", "datadog CLI">
+- Alerts / incidents: <tool; connector or CLI name>
+- Metrics, logs, traces: <tool and how to query: connector or CLI name>
 - Deploy / change history: <tool, or "git log on <path>">
 - Cloud status: <provider status source>
 - Service catalog (service → owner, tier, runbook): <file path or URL>
@@ -29,6 +29,6 @@ Write it for an agent: concrete names, IDs and paths beat prose.
 - Bots that can investigate: <e.g. "@ops-bot in the alert thread">
 
 ## House rules
-- <e.g. "read wrapped.md before any Wrapped page">
+- <e.g. "read <runbook> before any page for <service>">
 - <e.g. "never roll back service X without paging its owner">
 - <custom verdict format, if any>

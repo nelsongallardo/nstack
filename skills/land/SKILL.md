@@ -5,84 +5,40 @@ description: "The user's own procedure for PR status, CI failures, merging, rele
 
 # Land
 
-Green is not the same as safe, and a merge command is not the same as merged. Read the real state back at every step.
+A merge command is not a merge, and a merge is not a release. Read the real state back after every step.
 
-## 1. Pick a mode first
+The request sets where you stop:
 
-| Mode | Use for | What it does |
-|---|---|---|
-| `check` | "check on X", "anything outstanding?", small or docs-only PRs | One status pass, then a report |
-| `drive` | "get it green", "merge-ready" | Loop until merge-ready, then stop. Never merge |
-| `threads` | "address the comments" | Use `address-review`, and touch nothing else |
-| `ship` | "merge it", "land the stack", "get this to production" | Merge, then verify the release |
-| `follow` | the user merged; "tell me when it's live" | Sections 6–7 only: watch the release to a verified, healthy deploy |
+- "Check on X": step 1, then report.
+- "Get it green": steps 1 to 4, and stop at merge-ready. Never merge.
+- "Merge it", "land the stack", "ship it": all steps. Only a request like these authorizes merging.
+- The user merged it (`follow` mode): steps 6 and 7 only.
 
-Only an explicit merge, land, or ship request authorizes merging. Owner approval is something you wait for, not a blocker to fix.
+Production deploys, production migrations, and promotions wait for the user's go-ahead, unless they granted it for this run. A missing approval is something you wait for, not a blocker to fix.
 
-## 2. Status: the first blocker wins
+1. **Read the status.** Run `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,headRefOid,baseRefName` and `gh pr checks <n>`. The first blocker in this order wins:
+   1. A conflict. Report it to the PR's owner, and say that trunk may have new callers of code the PR deletes or moves.
+   2. An unresolved review thread, from any author (`address-review`).
+   3. A failing check. `ACTION_REQUIRED` and unknown conclusions count as failing. `BLOCKED` with passing checks is a wait for approval.
+   4. The merge gate: draft, `CHANGES_REQUESTED`, or closed.
 
-```
-gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,headRefOid,baseRefName
-gh pr checks <n>
-```
-
-Check blockers in this order:
-
-1. **Conflicts.** `mergeable=CONFLICTING`, or `mergeStateStatus` is `DIRTY`.
-2. **Unresolved review threads**, from any author.
-3. **Failing checks.** `ACTION_REQUIRED` and unknown conclusions count as failing. `BLOCKED` with a passing rollup is not a CI failure, only a wait for approvals.
-4. **Merge gate**: draft, `CHANGES_REQUESTED`, or closed.
-
-Pending checks mean waiting. Nothing else means ready.
-
-For a stack, scan the whole stack tier by tier before acting: a conflict anywhere outranks a red check at the bottom. Then work the frontier, the lowest unmerged PR. If you catch yourself fixing upstack while the frontier is red, go back down.
-
-Report a conflict to the PR's owner. Don't fall through to CI to look busy. Mention the drift risk: trunk may have new callers of code the PR deletes or moves.
-
-## 3. Classify CI before any retrigger
-
-- **Failure introduced by the patch:** fix it locally (`preflight`), then push once. The failing code may be untouched; changed callers, dependencies, or configuration can break it.
-- **Cause unclear or failure also present on the base:** compare the same check on the base and changed branch under the same conditions. Check ancestry with `git merge-base --is-ancestor origin/main <head>`, but recommend a rebase only when evidence connects the failure to the stale base.
-- **Flake or infrastructure:** one fresh run (`gh run rerun <id>`), once. An identical second failure means it was never a flake. Read the job logs (`gh run view <id> --log-failed`).
-
-## 4. Before merging: is the verdict still current?
-
-- A review verdict covers the patch and the base it was checked against. After a rebase, compare `git diff <base>...<sha> | git patch-id --stable` using each revision's own base. An unchanged patch-id preserves findings about the patch, but inspect base changes to callers, dependencies, configuration, and contracts and rerun affected checks before carrying the verdict forward. If the patch changed, re-review the delta (`review`, re-review mode).
-- Decide whether to rebase only now, at merge time. Fetch trunk and check whether it can affect the patch:
-  - Conflict, a file changed on both sides, or a change to which checks run: rebase, then wait for CI.
-  - Lockfile changed on both sides: no rebase, if a frozen install passes on the merge result.
-  - Trunk changed a caller or dependency of the patch: run the patch's checks locally on the merge result. Merge if they pass.
-  - Otherwise, merge as is.
-- Arm `--auto` only when the verdict covers the current head, because auto-merge lands whatever head is ready.
-
-## 5. Merge and read it back
-
-- Stacks land bottom-up, one PR at a time: `gh pr merge <n> --squash`. A PR whose base is still its parent's branch merges into that branch, not into main.
-- Read the result back: `gh pr view <n> --json state,mergedAt,baseRefName`. A queued or auto-merge request is not a merge. A PR has landed only when it reads merged with main as its base.
-- After each merge, retarget the child to main and rebase its patch (`git rebase --onto origin/main <old-parent-tip>`), then `git push --force-with-lease`. Check both the patch-id and relevant base changes before carrying its verdict forward.
-- If a merge stalls, find out why before changing anything.
-
-## 6. Confirm it shipped
-
-Merged is not shipped. Check what the repo's release pipeline does:
-
-- The release workflow run for the merge SHA (`gh run list --branch main --limit 5`). Watch until it finishes.
-- Migrations applied in the target environment (check the migration table or the release job log).
-- The production deployment for the merge SHA reached a ready state on the hosting platform. Check its runtime errors for a few minutes.
-- Hit the changed behavior once in production when it's safe and read-only.
-
-Production deploys, prod migrations, and promotions are always-pause actions unless the user granted them for this run.
-
-## 7. Close the loop
-
-- Tick off the linked issues' checklist items that this PR satisfied. Each tick needs evidence: a SHA, a run, a link.
-- Close or move issues whose checklists are complete. Say why for any item left open.
-- Update docs the change made stale.
-- Record new decisions or open questions with `decision-log`.
-
-## Reply
-
-- Each PR's state, verdict, and merge SHA.
-- What shipped, and how you confirmed it.
-- Issues updated.
-- What's still waiting on the user.
+   Pending checks mean wait. For a stack, read every PR's status before acting, because a conflict anywhere outranks a failing check. Then work on the lowest unmerged PR, and don't fix a PR above it while it is blocked.
+2. **Classify a failing check before any rerun.**
+   - When the patch caused it, fix it locally and push once (`preflight`).
+   - When the cause is unclear, or the check also fails on the base branch, run the same check on the base and on the branch under the same conditions. A failure in untouched code can come from a changed caller, dependency, or configuration. Recommend a rebase only when evidence ties the failure to the stale base: `git merge-base --is-ancestor origin/main <head>` shows ancestry, not cause.
+   - When it looks like a flake or infrastructure, read `gh run view <id> --log-failed`, then run `gh run rerun <id>` once. An identical second failure is not a flake.
+3. **Check that the review verdict covers this head.** A verdict covers one head SHA. When the head changed after the review, compare `git diff <base>...<sha> | git patch-id --stable` for the old and new heads, each against its own base.
+   - When the patch-id changed, get the delta re-reviewed (`review`).
+   - When it is unchanged, rerun the checks that trunk's changes to callers, dependencies, or configuration could affect.
+   - Arm `gh pr merge --auto` only when the verdict covers the current head, because auto-merge merges whatever head is ready.
+4. **Decide on a rebase now, at merge time, and not earlier.** Fetch trunk and check what it changed:
+   - A conflict, a file changed on both sides, or a change to which checks run: rebase, push with `git push --force-with-lease`, and wait for CI. When the only file changed on both sides is the lockfile and a frozen install passes on the merge result, don't rebase.
+   - A caller or dependency of the patch: run the patch's checks locally on the merge result, and merge when they pass.
+   - Anything else: merge as is.
+5. **Merge, then read it back.** Run `gh pr merge <n> --squash`, then `gh pr view <n> --json state,mergedAt,baseRefName`. A PR has landed only when it reads merged with the default branch as its base. A queued or auto-merge request is not a merge. When a merge stalls, find out why before changing anything. Merge a stack bottom-up, one PR at a time. After each merge, retarget the child with `gh pr edit <child> --base main`, run `git rebase --onto origin/main <old-parent-tip>`, and push with `git push --force-with-lease`. Then repeat steps 3 and 4 for the child. A child whose base is still its parent's branch merges into that branch, not into the default branch.
+6. **Confirm it shipped.** Use the repo's own release pipeline:
+   - Watch the release run for the merge SHA until it finishes (`gh run list --branch main --limit 5`).
+   - Confirm the migrations applied in the target environment, from the applied list or the release job's log. Ordering rules are in `database`.
+   - Confirm the production deployment for the merge SHA is ready, and read its runtime errors for a few minutes.
+   - When a read-only request is safe, send one to the changed behavior in production (`verify`).
+7. **Close the loop.** Tick the linked issues' checklist items this PR satisfied, each with a SHA, a run, or a link (`issues`). Record new decisions with `decision-log`. In the reply, give each PR's state, verdict, and merge SHA, what shipped and how you confirmed it, the issues you updated, and what waits on the user.

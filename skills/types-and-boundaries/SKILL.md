@@ -5,81 +5,39 @@ description: "The user's own rules for types and data modeling: parse at boundar
 
 # Types and boundaries
 
-Make the compiler reject impossible states, mixed-up primitives, and unhandled variants. Define errors and special cases out of existence instead of adding handlers for them.
+Make the compiler reject impossible states, mixed-up primitives, and unhandled variants. The `typescript` and `python` skills give the syntax for each rule.
 
-**The tiebreaker against ceremony is the simplest total type.** Strengthen a type only where the loose one already forces a lie today: a `!`, a cast, or a "should never happen" throw. Fewer lines beat elegant boilerplate.
+**Strengthen a type only where the loose one already forces a lie today:** a non-null assertion, a cast, or a "should never happen" throw. Otherwise keep the simplest type that covers every value. A lone string that can't be confused with anything stays a string.
 
-## Parse at the boundary, trust inside
+## Boundaries
 
-External data is untyped until parsed. That covers HTTP and RPC payloads, JSON, webhooks, queue messages, CLI args, config files, environment variables, and **database rows**.
+- **Parse at every boundary.** One parse function per boundary turns raw input into a named domain type, using a schema parser. Boundaries are HTTP and RPC payloads, webhooks, queue messages, CLI args, config files, environment variables, persisted JSON, and database rows.
+- **Untyped maps stop at the parse.** Inside, never validate again. If you need a null check for something the boundary guarantees, fix the parse.
+- **Wire input ignores unknown fields**, so older clients keep working. **Config rejects unknown fields**, so a typo fails at startup.
+- **Derive the type from whatever owns the shape:** the database schema, the API spec, or the schema parser's definition. Never hand-write a parallel type. When the type is generated, CI regenerates it and fails on a diff.
+- **Identity comes from the verified session, never from the request.** A request may carry target IDs, an organization selection, or an email. None of them proves who the caller is or what role they hold. Authorize the caller against the requested target on the server for every operation, including reads.
+- **Brand IDs that can be mixed up.** When two arguments share a primitive type but mean different things (`userId` and `orgId`), give each its own type. Create a branded value only inside a parse function that verifies it.
 
-- Every boundary has a parse function that turns raw input into a named domain type. Untyped maps (`Record<string, unknown>`, `dict[str, Any]`) stop at that parse.
-- Inside the system: typed data, errors propagate, nothing is re-validated. A deep null check for something the boundary already guaranteed hides bugs.
-- Keep business logic in pure functions. The shell (controllers, handlers, framework glue) stays thin and mechanical.
-- Expose domain concepts across a boundary, not the boundary's private representation. Never let ORM rows, wire DTOs, or framework request objects leak into the service layer or the public API.
-- Wire input: ignore unknown fields so older clients keep working. Config files: reject unknown fields, because a typo should fail.
-- Persisted JSON is a versioned blob, parsed with failure handled.
+## Domain data
 
-Two questions decide where code goes:
-
-1. Is this data crossing a system boundary right now? If not, validating it again is redundant.
-2. Can this be a pure function the shell just calls? If yes, extract it.
-
-## Identity and authority come from the session
-
-The caller's authority comes from the verified session and server-side authorization. Request contracts may carry target IDs, organization selections, invitation emails, and other business data; none of those fields proves the caller's identity, membership, or role. Authorize access to the requested target on the server for every operation, including reads.
-
-## Brand what gets mixed up
-
-When two arguments share a primitive type but mean different things (`userId` and `orgId`, both strings), give each its own type. Create it only inside a verifying parse function, then trust it downstream. Don't brand by reflex. A lone string that can't be confused with anything stays a string.
-
-## Model the domain as data
-
-Encode the domain in a data structure instead of scattering it across conditionals. Choosing the structure at write time is cheap. Recovering it later reads as a refactor and gets deferred.
-
-- A state machine (an enum or union plus a transition table) instead of scattered booleans or phase checks.
-- A discriminated union instead of a bag of optional fields.
-- A map, registry, or lookup table instead of branching spread across files.
-- A reducer or command/event model instead of ad hoc mutations.
-- A module per body of domain knowledge, not per step. Execution order is not ownership.
-
-**The tells that you skipped this:**
-
-- A feature that adds one more branch to an existing if/else chain.
-- A second boolean that must stay in sync with the first.
-- Phase-named modules repeating the same rules.
-
-**Restraint:** prefer boring code when the shape is already clear, local, and unlikely to grow. Be skeptical of an abstraction that adds indirection without removing branches, duplicated rules, invalid states, or lifecycle risk.
-
-## Exhaust variants
-
-Every switch over a union handles every case, and the compiler fails when a new variant appears. Never use a silent `default` that swallows new cases.
-
-## Construct, don't check
-
-Build shapes where the illegal value can't exist:
-
-- A non-empty list as head plus tail.
-- Pairs as a list of 2-tuples.
-- A range constructed from a valid start and a validated finite, nonnegative duration. Plain numeric fields alone do not enforce the invariant.
-
-Apply the simplest-total-type rule. Otherwise return `T | undefined` / `Optional[T]` and let the caller handle it.
-
-## Derive types from the source of truth
-
-When a DB schema, OpenAPI spec, zod or pydantic schema, protobuf, or GraphQL schema owns a shape, generate or derive the type from it. A hand-written parallel type drifts. Add a drift check in CI (generate, then `git diff --exit-code`).
+- **Use a state machine instead of booleans:** one status field with a table of allowed transitions. A second boolean that must stay in step with the first is the sign you need one.
+- **Use a union with a tag field instead of a bag of optional fields.** Each variant carries only the fields that exist in that state.
+- **Handle every variant.** A switch over a union has no silent default. Adding a variant must fail the type check at each switch.
+- **Use a lookup table instead of the same branch repeated across files.** A feature that adds one more branch to an if/else chain is the sign you need one.
+- **Build shapes that can't hold the illegal value:** a non-empty list as head plus tail, a range as a start plus a validated duration. When no such shape is cheap, return an optional and let the caller handle it.
+- Keep plain code when the shape is clear, local, and unlikely to grow. Skip an abstraction that removes no branch, duplicated rule, or invalid state.
 
 ## Idempotent operations
 
-Every mutating step (migration, worker, webhook handler, cron job, seed script) must survive running twice and crashing at any point.
+These apply to every migration, worker, webhook handler, scheduled job, and seed script.
 
-- Read the current state, compare it to the goal, and apply only the difference. Derive each step from the state that exists, not from what the previous run meant to do.
-- Write to a temp path and rename it into place. Compare artifacts by content, not creation order.
-- Use upserts with natural keys, `IF NOT EXISTS`, and dedupe keys for webhooks.
-- Test with three questions: Twice in a row? Crashed at every point? Converges? If any answer is "it depends on what was left behind", add a reconciliation step.
+- Derive each step from the state that exists, never from what the previous run meant to do.
+- Write with an upsert on a natural key, or create only when absent. Store a dedupe key for each webhook delivery and skip one you've seen.
+- Write a file to a temp path, then rename it into place.
+- Ask three questions: does it run twice in a row, does it survive a crash at each step, and does it reach the same end state? If an answer depends on what the last run left behind, add a step that reconciles it.
 
 ## Concurrency
 
-Ask: what happens if another actor modifies this at the same time? If the answer isn't "nothing", isolate. Give each writer its own key, row, or file, and merge at read time. Treat "we need a lock" as a design smell.
-
-When one shared writer is a real invariant, serialize it structurally, in this order of preference: a single-writer actor or queue, sequential phases, then an atomic compare-and-swap or `SELECT … FOR UPDATE`. Every DB transaction gets a statement timeout and an idle-in-transaction timeout.
+- Ask what happens when another actor changes the same data at the same time. If the answer isn't "nothing", give each writer its own key, row, or file, and merge at read time.
+- When one shared writer is required, serialize it. Prefer, in order: a single-writer queue, sequential phases, an atomic compare-and-swap, a row lock. Reach for a lock last.
+- Give every database transaction a statement timeout and an idle-in-transaction timeout.
