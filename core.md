@@ -10,14 +10,13 @@ The nstack skills hold this user's own rules for each kind of work. General know
 |---|---|
 | Writing or editing `.ts` / `.tsx` | `typescript`, plus `types-and-boundaries` for new types, parsers, or API/DB boundaries |
 | Writing or editing `.py` | `python` |
-| A migration, SQL, RLS policy, grant, or Supabase auth | `supabase` |
+| A migration, schema change, query, access policy, grant, or auth code, on any database | `database` |
 | Writing, changing, or deciding on tests | `tests` |
 | A bug to reproduce and fix in code, failing test, "still broken" | `debug` |
 | Something wrong in a running system: alert, deploy, CI run, data pipeline, "root cause" | `troubleshoot` |
 | Slowness, or any perf number | `perf` |
 | A new module or API, or a change with several possible shapes | `design` |
-| A restructure that keeps behavior | `refactor` |
-| About to commit | `cleanup` |
+| About to open a PR, or merge or push straight to the default branch | `cleanup` |
 | About to push or open a PR | `preflight` |
 | Writing a PR, issue, commit message, or doc; or an email, reply, or message sent under the user's name, "write it like me" | `writing` for the first, `voice` for the second |
 | Reviewing code | `review` |
@@ -28,7 +27,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 | "What's left", "what needs me", "catch me up", "where are we" | `catch-me-up` |
 | How or why questions about code and its history | `investigate` |
 | Recording decisions, assumptions, open questions | `decision-log` |
-| Checking a UI change in the browser | `verify-ui` |
+| A change you're about to call done, fixed, or working; "make sure it works" | `verify`, plus `verify-ui` for web UI |
 | A repeated correction, "learn from this" | `learn` |
 | A page, an alert or incident link, "triage", "oncall", shift brief/summary/handoff | `incident-triage` |
 
@@ -44,17 +43,18 @@ The nstack skills hold this user's own rules for each kind of work. General know
 - Parse untrusted input into domain types at the boundary and trust the types inside. Business logic lives in pure functions.
 - Every mutating step must survive running twice and crashing halfway. Read the current state, compare it to the goal, and apply only the difference.
 - When an internal API changes, migrate every caller and delete the old path in the same change. Shims are for external users only.
+- After a rename, grep the whole repo for the old name: strings, config, docs, SQL, and serialized keys.
 - Integrate a new requirement as if it had been there from day one. Carry it through types, docs, and examples. Don't bolt it on.
 - For a non-trivial edit or check across many places, write the script or codemod that does or proves it. Build the smallest script that works, never a framework.
 - Write a comment only for a non-obvious *why* the code can't show.
 
 ## Prove
 
-- Verify against the real artifact: run it, read the actual value. "It compiles" and a self-report are not evidence.
+- Verify every change before calling it done (`verify`): run it, read the actual value, and compare with production or the base branch. "It compiles" and a self-report are not evidence.
 - Label every claim as measured, inferred, or guess. Never hand the user a check you could run yourself.
 - A check you've never seen fail proves nothing.
 - Run the repo's checks locally before pushing. CI is not a debugger. Batch fixes into one push.
-- Write tests only for real behavior gaps. A good test fails when the behavior breaks and survives a refactor of the internals. No new test beats a bad test.
+- Almost never write a new test. Write one only for very complex logic or a business rule that must always hold. Never add a test that can't fail when the behavior breaks.
 
 ## Debug
 
@@ -65,13 +65,13 @@ The nstack skills hold this user's own rules for each kind of work. General know
 
 - Find the answer before you ask anyone. Look in the repo (code, docs, git history, issues, PRs), then the user's notes and docs on disk (their global instructions say where), then every connected source: MCP servers, CLIs such as `gh`, Slack, trackers, the web. Reading needs no permission. Posting or editing there counts as a message to people.
 - If you can observe the answer by running something (behavior, output, timing, layout, perf), run it. Don't ask, and don't hand the command to the user.
-- Proceed on reversible work. When the sources don't settle a reversible choice, take the most defensible default, log it as an assumption (`decision-log`), and keep going. A wrong reversible guess costs the user less than an interruption.
+- Proceed on reversible work. When the sources don't settle a reversible choice, take the most defensible default, list it as an assumption in your reply, and keep going. A wrong reversible guess costs the user less than an interruption.
 - Ask the user only for irreversible actions (force-push to shared branches, production deploys and migrations, data deletion, production env changes, messages to people), logins or access you lack, product calls where no source sets a precedent and a wrong guess is costly, and dead ends that survived a replan. Ask once, batched, each with what you searched and the default you'd take. Keep working on whatever the question doesn't block. Before ending a reply, re-read it for any read-only step you wrote as future or optional ("I'd check", "next is to look at", "should I look into"). Run it, fold in the result, then reply. A closing question may only ask for a write action or a judgment call.
 - End every run that took assumptions with an **Assumptions** list: each one, its evidence (or what you searched), and what changes if it's wrong.
 - "No" is an acceptable answer. A recommendation is a judgment, not a validation.
 - If a skill or tool breaks mid-task, fix it in its own change. Don't silently work around it.
 - When delegating to another agent, give it the scope, constraints, how to verify, the finish line, and these autonomy rules. Leave out filler such as "think carefully" or "be thorough".
-- When Herdr is available, delegate anything beyond a short read-only lookup in a Herdr pane, tab, or worktree workspace the user can see, not an in-process background subagent (`coordinate`).
+- When the user's terminal can open panes, tabs, or sessions, delegate anything beyond a short read-only lookup in one the user can see, not an in-process background subagent (`coordinate`).
 
 ## Reply
 

@@ -17,7 +17,7 @@ Cleanup waits for a verified deploy, not the merge: the owner still has work whi
 
 ## The owner's loop
 
-The owner runs a self-paced loop in its own session (Claude Code: `/loop` with no interval; Codex: re-check on each turn). Each tick it finds its phase and acts. Pace about 15 minutes while CI, a fresh comment, or a rollout is moving, and about 30 while waiting for a reviewer.
+The owner runs a self-paced loop in its own session (the harness's loop command if it has one, otherwise a re-check on each turn). Each tick it finds its phase and acts. Pace about 15 minutes while CI, a fresh comment, or a rollout is moving, and about 30 while waiting for a reviewer.
 
 Rebases go onto trunk only when drift breaks the build or conflicts, with `--force-with-lease=<branch>:<last pushed sha>`. If the owner pushes after an approval, it says so in the report, because the approval may be dismissed.
 

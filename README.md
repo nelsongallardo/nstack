@@ -14,7 +14,7 @@ Agents that support Agent Skills can load the skills on demand. The plugins also
 
 | Skill | Use it for |
 |---|---|
-| `review` | Defects only, each with a failure scenario and evidence. Optional Codex second opinion. Re-review a new head |
+| `review` | Defects only, each with a failure scenario and evidence. Optional second opinion from another model. Re-review a new head |
 | `address-review` | Classify review comments as fix, dismiss, or ask. One push. Reply with SHA or disproof |
 | `preflight` | Run CI locally before pushing. Shape commits. Write the PR body |
 | `land` | PR status, CI triage, merge, and confirming deploy and migrations shipped |
@@ -24,21 +24,21 @@ Agents that support Agent Skills can load the skills on demand. The plugins also
 | `troubleshoot` | Running-system problems: intake from a link, cited root-cause chain, park/resume note |
 | `perf` | Measured performance work. Vet every number |
 | `design` | Usage-first sketches, design it twice, red flags, prototype instead of debating |
-| `refactor` | Pin behavior, subtract, reshape, migrate callers, delete |
 | `tests` | Whether to write a test, and how it tests behavior |
-| `cleanup` | Strip comments, guards, and slop from a diff before commit |
+| `cleanup` | Strip comments, guards, and slop from a branch before a PR or a direct merge |
 | `investigate` | How/why questions with cited, evidence-labeled answers |
-| `decision-log` | Per-run decision trail, plus durable decisions, assumptions, and open questions |
+| `decision-log` | Durable decisions, assumptions, and open questions, linked to PRs |
 | `catch-me-up` | What changed and what's waiting on me. Recall across sessions |
-| `verify-ui` | Drive the real app with playwright-cli. Generate a per-repo `verify-<app>` skill |
+| `verify` | Prove every change on the running thing: curl, browser, CLI, compared with production or the base branch |
+| `verify-ui` | Drive the real app in a browser. Generate a per-repo `verify-<app>` skill |
 | `incident-triage` | On-call verdict for a page, shift brief/summary/handoff, drills, alert patterns |
-| `learn` | Turn a repeated mistake into structure (a type, lint, or test), and prose last |
+| `learn` | Turn a repeated mistake into structure (a type, lint, or script), and prose last |
 | `voice` | Draft emails and messages in the user's own voice, from a profile of what they actually send |
 | `writing` | Docs, PRs, commits, and agent-facing prose |
 | `types-and-boundaries` | Parse at boundaries, model the domain, idempotency, concurrency |
 | `typescript` | TS rules, plus `references/patterns.md` and `references/react-next.md` |
 | `python` | Python rules |
-| `supabase` | Migrations, RLS and grants, auth, environments |
+| `database` | Environments, migrations, access rules and grants, auth, on any database |
 
 ## Install
 

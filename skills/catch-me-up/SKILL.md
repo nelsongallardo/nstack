@@ -5,25 +5,22 @@ description: "The user's own format for catching them up: what changed, and ever
 
 # Catch me up
 
-Assume the user remembers their last message and nothing after it. Notifications, subagent results, and other sessions' reports are not their messages.
-
-This turn is read-only.
+Assume the user remembers their last message and nothing after it. Notifications, subagent results, and other sessions' reports are not their messages. This turn is read-only.
 
 ## 1. Check the live state
 
-Before writing, check every PR, CI run, deploy, issue, and agent this work touched, using `gh pr view`, `gh pr checks`, and the report files. Check each number you show against its source, and say so when you correct an earlier claim.
+Before writing, check every PR, CI run, deploy, issue, and agent this work touched (`gh pr view`, `gh pr checks`, the agents' report files). Check each number you show against its source. When a check corrects an earlier claim, say so.
 
 ## 2. Find the action items
 
 An action item is a call only the user can make: a product choice, an approval, an irreversible action, a login, or access you lack.
 
 - Include items raised before their last message that are still waiting.
-- Work you could still do yourself is not an action item. Do it, or say you're doing it.
-- A question the repo, the user's notes, or a connected source could answer is not an action item. Look it up first. A reversible choice is not one either: take the default and list it under assumptions.
+- Work you can do yourself is not an action item. Neither is a question a source can answer, or a reversible choice. Do the work, look the answer up, or take the default and list it under Assumptions.
 - Never make up a call to fill the reply.
-- Never cut items to stay short. No count in place of a list, and no link in place of an item. The reply alone must be enough to decide.
+- Never cut items to stay short. Don't put a count in place of the list, or a link in place of an item. The reply alone must be enough to decide.
 
-## 3. Write it
+## 3. Write the reply
 
 1. **One sentence** naming what's waiting on the user, or "nothing is waiting on you".
 2. **What happened**, under ~100 words. One bullet per thing the user asked for, with its state, phrased the way you'd say it out loud: "Search was slow from a missing index; fixed and merged", not "Search review: done". Never mark something done that still waits on the user.
@@ -36,20 +33,14 @@ An action item is a call only the user can make: a product choice, an approval, 
 
 Say "the tests pass", not "CI is green". Leave out hashes, paths, commands, and build numbers unless the user needs one to act. Call each PR or branch by a name the user would know.
 
+When the user says "say that simpler", restate the last message shorter and without jargon, the way one person talks to another.
+
 ## Across sessions ("recall my work on X")
 
-1. **Lock the scope first:** window (default 7 days), topic, repo. State it back. Never quietly turn "all" into "recent".
-2. Search transcripts by modification time, grepping for the topic first: `~/.claude/projects/<slug>/*.jsonl` and `~/.codex/sessions/`. Parse them in subagents, since raw transcripts stay out of the main thread. From each, take the goal, decisions, open threads, corrections, and artifacts.
-3. Also sweep the shared record: GitHub issues and PRs, the decision log, and the docs repo's open questions.
-4. **Output:**
+1. State the scope back first: window (default 7 days), topic, repo. Never quietly turn "all" into "recent".
+2. Search each agent's session transcripts for the topic, newest first. Read them in subagents, so raw transcripts stay out of the main thread. Also search issues, PRs, and the project's decision records (`decision-log`).
+3. Reply with:
    - **Capsule**: 5 bullets at most.
-   - **Threads**, each tagged with exactly one of `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, `[planned, not started]`. A thread with no tag isn't done yet.
+   - **Threads**, each tagged with exactly one of `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, `[planned, not started]`. Cut detail before cutting threads.
    - **Problems**, including reverted fixes, so the next attempt starts where the last one failed.
    - **Next move**: one, concrete.
-   
-   Cut detail before cutting threads.
-
-## Restate
-
-- **In your own words:** restate what you think the user's goal is and what problem they're solving. A misreading shows up before any code exists.
-- **Simpler:** restate the last message without jargon, shorter, the way one person talks to another.
