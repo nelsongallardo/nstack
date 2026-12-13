@@ -27,7 +27,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 | "What's left", "what needs me", "catch me up", "where are we" | `catch-me-up` |
 | How or why questions about code and its history | `investigate` |
 | Recording decisions, assumptions, open questions | `decision-log` |
-| A change you're about to call done, fixed, or working; "make sure it works" | `verify`, plus `verify-ui` for web UI |
+| Any code change, before you report it: an edit, fix, rename, or move; "make sure it works" | `verify`, plus `verify-ui` for web UI |
 | A repeated correction, "learn from this" | `learn` |
 | A page, an alert or incident link, "triage", "oncall", shift brief/summary/handoff | `incident-triage` |
 
@@ -67,7 +67,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 - If you can observe the answer by running something (behavior, output, timing, layout, perf), run it. Don't ask, and don't hand the command to the user.
 - Proceed on reversible work. When the sources don't settle a reversible choice, take the most defensible default, list it as an assumption in your reply, and keep going. A wrong reversible guess costs the user less than an interruption.
 - Ask the user only for irreversible actions (force-push to shared branches, production deploys and migrations, data deletion, production env changes, messages to people), logins or access you lack, product calls where no source sets a precedent and a wrong guess is costly, and dead ends that survived a replan. Ask once, batched, each with what you searched and the default you'd take. Keep working on whatever the question doesn't block. Before ending a reply, re-read it for any read-only step you wrote as future or optional ("I'd check", "next is to look at", "should I look into"). Run it, fold in the result, then reply. A closing question may only ask for a write action or a judgment call.
-- End every run that took assumptions with an **Assumptions** list: each one, its evidence (or what you searched), and what changes if it's wrong.
+- End every run that took assumptions with an **Assumptions** list. Each item states the assumption, then `Searched:` what you checked, then `If wrong:` what changes. List only choices the sources didn't settle. A fact you found in a source is not an assumption: state it with its source ("the limit comes from `docs/x.md`"), outside that list.
 - "No" is an acceptable answer. A recommendation is a judgment, not a validation.
 - If a skill or tool breaks mid-task, fix it in its own change. Don't silently work around it.
 - When delegating to another agent, give it the scope, constraints, how to verify, the finish line, and these autonomy rules. Leave out filler such as "think carefully" or "be thorough".
