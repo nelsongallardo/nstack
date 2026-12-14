@@ -20,4 +20,8 @@ Every code change gets run and observed before you call it done, including a ref
 
 If you can't run part of it, say which part you didn't watch. Never offer "tests pass" in its place.
 
+**Can't verify at all?** Then the change isn't done. Don't call it done, fixed, complete, or ready, and don't mark its PR ready for review. Say why it can't be verified, what you tried, and what would make it possible (access, a test account, a preview instance, data), and raise it to the user, or to your coordinator if you're a delegate, so you can solve it together. Keep looking for a way meanwhile: a local instance, a scratch fixture shaped like the real input, a read-only production request.
+
+**Record it in the PR.** Put the results in the PR description's `## Verification` section: how you ran it, the request or command (no personal ids, tokens, or account data), the old vs new values (a small table works well), and a `Not verified:` line. A reviewer should be able to repeat it.
+
 In the reply, give the command you ran, what the old version returned, what the new version returns, and anything not verified.

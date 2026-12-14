@@ -42,14 +42,15 @@ Always fill in the Skills and Questions lines. A worker treats a detailed brief 
 ## 4. The loop per PR
 
 ```
-owner: build → verify → preflight → push branch → open PR → report
-reviewer (fresh session, not the owner): review → report
+owner: build → verify → preflight → push branch → open PR as draft → report
+reviewer (fresh session, not the owner, another model if available): review → report
 owner: address-review → preflight → one push → report with new head SHA
 reviewer: re-review on the new head
-PASS → land (`land` owns merge order and rebases)
+PASS → owner: verify the reviewed head on the real surface, results in the PR body → report verified (or verify-blocked → user)
+verified → coordinator marks the PR ready → land (`land` owns merge order and rebases)
 ```
 
-The verdict comes from a reviewer that didn't write the code, and it covers one head SHA. Green CI is not a verdict. If the owner should keep the PR until it's live, read [references/pr-lifecycle.md](references/pr-lifecycle.md) first.
+The verdict comes from a reviewer that didn't write the code, and it covers one head SHA. Green CI is not a verdict, and a PASS is not done: the PR stays a draft until verification passes. If the owner should keep the PR until it's live, read [references/pr-lifecycle.md](references/pr-lifecycle.md) first.
 
 ## 5. Run the agents
 
