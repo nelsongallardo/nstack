@@ -16,7 +16,7 @@ Every push restarts paid checks. Find failures locally and push once.
    - Title: `type(scope): subject`. Imperative, no trailing period. Name the real symbol when one carries the change.
    - The body explains why. It doesn't restate the subject.
    - Stage named files only. Never run `git add -A` in a tree with scratch files.
-7. **Open the PR** from a branch off the default branch, ready for review, not as a draft. When the branch holds unrelated work, move this change to a fresh worktree first. Prefer several narrow PRs to one large PR. A PR that depends on another targets that PR's branch: `gh pr create --base <parent>`.
+7. **Open the PR** from a branch off the default branch, as a **draft** until `verify` has passed on its head and the results are in the body; then mark it ready (`gh pr ready`). When an agent review or another gate comes first, it stays a draft through that too. Never mark it ready on review or green CI alone. When the branch holds unrelated work, move this change to a fresh worktree first. Prefer several narrow PRs to one large PR. A PR that depends on another targets that PR's branch: `gh pr create --base <parent>`.
 8. **When pushing again after review or a CI failure, put every known fix in one push.** `land` decides the cause of a CI failure and when to rebase.
 
 ## PR body
@@ -28,7 +28,7 @@ Write the body for a reviewer who has the diff and one minute. Keep it under 40 
 - `## Scope`: always present. What the PR covers and what it deliberately leaves out.
 - `## Tradeoffs`: only rejected alternatives a reviewer would ask about.
 - `## Blast radius`: who or what the change touches, and why that's safe.
-- `## Verification`: 1 to 3 bullets, each a real run and its outcome. For perf, one `before → after`.
+- `## Verification`: always present once verified. Each real run and its outcome: how it ran, the request or command (no personal ids or tokens), old vs new values (a small table is fine), and `Not verified:` what wasn't. For perf, one `before → after`. No section, no ready-for-review.
 
 Add a screenshot or video only when it proves a claim.
 
