@@ -1,6 +1,6 @@
 ---
 name: voice
-description: "The user's own writing voice, profiled from emails they sent: openings, length, order, how they ask and complain, closings, punctuation, and registers by recipient. Load before drafting or rewriting anything sent under their name: an email or reply, a message to a landlord, agent, recruiter, doctor, support desk, or customer, a short post. Also for 'write it like me', 'in my style', 'sound like me', or 'this sounds generic / like AI'. Not for docs, PRs, or commit messages (use writing)."
+description: "The user's own writing voice, profiled from emails they sent: openings, length, order, how they ask and complain, closings, punctuation, and registers by recipient. Load before drafting or rewriting anything sent under their name: an email or reply, a message to a landlord, agent, recruiter, doctor, support desk, or customer, a short post. Load it again for every revision of a draft, including edits for length or a new fact. Also for 'write it like me', 'in my style', 'sound like me', or 'this sounds generic / like AI'. Not for docs, PRs, or commit messages (use writing)."
 ---
 
 # Voice
