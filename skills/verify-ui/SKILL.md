@@ -26,6 +26,4 @@ If the repo has a `verify-<app>` skill, follow it instead of steps 1 to 5.
    Save the files under a gitignored `artifacts/<feature>/`. When reproducing a bug, an expected dialog, loading state, or setup step is not the bug.
 5. **Stop what you started**, by process ID and never by process name. Keep the evidence files.
 
-For changes shipped as a browser add-on, follow [Browser add-on verification](references/browser-addons.md) as well; a temporary load does not verify the normal install or update.
-
 To generate or update a per-repo `verify-<app>` skill, read [references/per-repo-skill.md](references/per-repo-skill.md). Offer to generate one when the repo will see repeated UI work.
