@@ -1,0 +1,11 @@
+{
+  "nstack-core": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -I ./hooks/antigravity-session-start.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

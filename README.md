@@ -6,9 +6,9 @@ Engineering skills for AI coding agents. Small, evidence-first, and grown from r
 
 Agents that support Agent Skills can load the skills on demand. The plugins also wire them into the session:
 
-- **`core.md`** is loaded in new Claude Code, Codex, and Hermes sessions: a situation → skill map plus defaults for engineering work.
+- **`core.md`** is loaded in new Antigravity, Claude Code, Codex, and Hermes sessions: a situation → skill map plus defaults for engineering work.
 - **Skills** load on demand. With a plugin, they use the `nstack:<name>` namespace.
-- **File-type rules** in `rules/` remind Claude Code and Codex to load the matching skill when they touch TypeScript, Python, SQL, or tests. The Hermes plugin does not load `rules/`.
+- **File-type rules** in `rules/` remind Antigravity, Claude Code, and Codex to load the matching skill when they touch TypeScript, Python, SQL, or tests. The Hermes plugin does not load `rules/`.
 
 ## Skills
 
@@ -41,6 +41,17 @@ Agents that support Agent Skills can load the skills on demand. The plugins also
 | `database` | Environments, migrations, access rules and grants, auth, on any database |
 
 ## Install
+
+### Antigravity
+
+Clone the repo and install it as a plugin:
+
+```sh
+git clone https://github.com/nelsongallardo/nstack.git
+agy plugin install ./nstack
+```
+
+Start a new session to apply `core.md`, the glob-triggered rules in `rules/`, and all skills. To update later, pull the repo and re-run `agy plugin install ./nstack`. To disable it, run `agy plugin disable nstack`.
 
 ### Hermes Agent
 

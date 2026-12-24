@@ -1,4 +1,6 @@
 ---
+trigger: glob
+globs: "**/*.py, **/pyproject.toml"
 paths:
   - "**/*.py"
   - "**/pyproject.toml"

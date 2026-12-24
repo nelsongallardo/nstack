@@ -1,4 +1,6 @@
 ---
+trigger: glob
+globs: "**/*.test.*, **/*.spec.*, **/test/**, **/tests/**, **/__tests__/**, **/test_*.py, **/*_test.py"
 paths:
   - "**/*.test.*"
   - "**/*.spec.*"
