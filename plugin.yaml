@@ -1,4 +1,4 @@
 name: nstack
-version: 0.8.7
+version: 0.8.8
 description: Engineering skills and shared workflow rules for Hermes Agent.
 requires_hermes: ">=0.23.2"

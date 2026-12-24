@@ -18,6 +18,7 @@ If the repo has a `verify-<app>` skill, follow it instead of steps 1 to 5.
 
    If the port belongs to an instance you didn't start, launch your own on another port. Never drive the user's instance.
 3. **Drive the changed flow through the real UI** in a fresh browser-automation session with no saved profile. Find elements by role and accessible name, not by CSS selector. Click and type as a user would. Never call internal setters or test-only endpoints, and never force the symptom by editing state.
+   For failure UI with a Retry action, exercise both outcomes: keep the dependency unavailable for one retry, then have it recover for another. Trigger the failure through an isolated fixture or controlled response, not by editing live page state. Click Retry through the UI; assert both that the primary action works again and that the old error disappears and stays gone past any fallback delay. If the product hides unwanted content, check the first rendered frame as well as the settled page; the content can flash before the final assertion. Label fixture results separately from signed-in or production verification.
 4. **Capture evidence** after each action, not only at the end:
    - a screenshot that shows which app and page it is;
    - for every write, the stored value read back through a second, read-only view: an API request or a database query.
