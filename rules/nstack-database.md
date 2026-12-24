@@ -1,4 +1,6 @@
 ---
+trigger: glob
+globs: "**/migrations/**, **/supabase/**, **/prisma/**, **/drizzle/**, **/*.sql"
 paths:
   - "**/migrations/**"
   - "**/supabase/**"
