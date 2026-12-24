@@ -29,7 +29,7 @@ Agents that support Agent Skills can load the skills on demand. The plugins also
 | `investigate` | How/why questions with cited, evidence-labeled answers |
 | `decision-log` | Durable decisions, assumptions, and open questions, linked to PRs |
 | `catch-me-up` | What changed and what's waiting on me. Recall across sessions |
-| `verify` | Prove every change on the running thing: curl, browser, CLI, compared with production or the base branch |
+| `verify` | Prove every change once on the running thing: curl, browser, CLI. Risky changes are also compared with production or the base branch |
 | `verify-ui` | Drive the real app in a browser. Generate a per-repo `verify-<app>` skill |
 | `incident-triage` | On-call verdict for a page, shift brief/summary/handoff, drills, alert patterns |
 | `learn` | Turn a repeated mistake into structure (a type, lint, or script), and prose last |
