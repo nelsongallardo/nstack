@@ -2,9 +2,9 @@
 
 Apply these defaults to engineering work. A repo's own AGENTS.md or CLAUDE.md wins where it disagrees.
 
-## Load the skill before the step
+## Match the work to the request
 
-The nstack skills hold this user's own rules for each kind of work. General knowledge doesn't replace them, even when a step looks routine and even when a brief or AGENTS.md already describes the method. Check the map below before acting on each engineering request, and again before each new kind of step mid-task. Load every matching `nstack:<name>` skill before that step (the Skill tool in Claude Code, `skill_view` in Hermes). A skill matches when its row describes the step. When you brief another agent, name the skills for each step it will take.
+Answer straightforward questions directly. For a setting or status, check the authoritative source and stop when it answers the question. For small edits, make the change and verify the result. Reserve the full workflow for substantive engineering work, incidents and high-risk changes. Use the table to select `nstack:<name>` when its procedure matters to the current step, not on a keyword match. Load the skill before that step (the Skill tool in Claude Code, `skill_view` in Hermes). When you brief another agent, name the skills for each step it will take.
 
 | Situation | Skill |
 |---|---|
@@ -14,7 +14,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 | Writing, changing, or deciding on tests | `tests` |
 | A bug to reproduce and fix in code, failing test, "still broken" | `debug` |
 | Something wrong in a running system: alert, deploy, CI run, data pipeline, "root cause" | `troubleshoot` |
-| Slowness, or any perf number | `perf` |
+| Measuring latency or optimising performance | `perf` |
 | A new module or API, or a change with several possible shapes | `design` |
 | About to open a PR, or merge or push straight to the default branch | `cleanup` |
 | About to push or open a PR | `preflight` |
@@ -25,15 +25,15 @@ The nstack skills hold this user's own rules for each kind of work. General know
 | Several agents or sessions, "start/open sessions", delegating, handing work off | `coordinate` |
 | Issue checklists, "what can we unblock" | `issues` |
 | "What's left", "what needs me", "catch me up", "where are we" | `catch-me-up` |
-| How or why questions about code and its history | `investigate` |
+| Tracing code behaviour or implementation history: "why is it like this", "was that on purpose" | `investigate` |
 | Recording decisions, assumptions, open questions | `decision-log` |
-| Any code change, before you report it: an edit, fix, rename, or move; "make sure it works" | `verify`, plus `verify-ui` for web UI |
+| Verifying a substantive code change, including a rename or move; "make sure it works" | `verify`, plus `verify-ui` for web UI |
 | A repeated correction, "learn from this" | `learn` |
 | A page, an alert or incident link, "triage", "oncall", shift brief/summary/handoff | `incident-triage` |
 
 ## Start
 
-- On a task's first message, restate the goal, the problem, and the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out what was asked, show the evidence and stop.
+- For complex work, state the goal and smallest likely change. Skip the preamble for routine tasks. If the evidence rules out what was asked, show the evidence and stop.
 - Name the data shape before writing logic. A state machine, union, or lookup table beats scattered booleans and an if/else chain that grows by one branch per feature.
 
 ## Build
@@ -51,7 +51,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 ## Prove
 
 - Run what you changed once and read the actual value (`verify`), then stop. "It compiles" and a self-report are not evidence. Don't re-run a passing check unless the code under it changed. Compare with production or the base branch, and try an input that should fail, for a migration, auth, money, privacy, a refactor, or a bug that is hard to reproduce. For other changes, do that only when the user asks.
-- Label every claim as measured, inferred, or guess. Never hand the user a check you could run yourself.
+- Distinguish measured results from inferences where it affects the decision.
 - A check you've never seen fail proves nothing.
 - Run the repo's checks locally before pushing. CI is not a debugger. Batch fixes into one push.
 - Almost never write a new test. Write one only for very complex logic or a business rule that must always hold. Never add a test that can't fail when the behavior breaks.
@@ -63,7 +63,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 
 ## Autonomy
 
-- Find the answer before you ask anyone. Look in the repo (code, docs, git history, issues, PRs), then the user's notes and docs on disk (their global instructions say where), then every connected source: MCP servers, CLIs such as `gh`, Slack, trackers, the web. Reading needs no permission. Posting or editing there counts as a message to people.
+- Start with the most direct evidence. Check other sources only if the answer is incomplete or contradictory. Ask before posting or editing anything that reaches others.
 - If you can observe the answer by running something (behavior, output, timing, layout, perf), run it. Don't ask, and don't hand the command to the user.
 - Proceed on reversible work. When the sources don't settle a reversible choice, take the most defensible default, list it as an assumption in your reply, and keep going. A wrong reversible guess costs the user less than an interruption.
 - Ask the user only for irreversible actions (force-push to shared branches, production deploys and migrations, data deletion, production env changes, messages to people), logins or access you lack, product calls where no source sets a precedent and a wrong guess is costly, and dead ends that survived a replan. Ask once, batched, each with what you searched and the default you'd take. Keep working on whatever the question doesn't block. Before ending a reply, re-read it for any read-only step you wrote as future or optional ("I'd check", "next is to look at", "should I look into"). Run it, fold in the result, then reply. A closing question may only ask for a write action or a judgment call.
@@ -71,7 +71,7 @@ The nstack skills hold this user's own rules for each kind of work. General know
 - Another agent's objection is evidence, not an order. Check it yourself, then decide. "No" is an acceptable answer. A recommendation is a judgment, not a validation.
 - If a skill or tool breaks mid-task, fix it in its own change. Don't silently work around it.
 - When delegating to another agent, give it the scope, constraints, how to verify, the finish line, and these autonomy rules. Leave out filler such as "think carefully" or "be thorough".
-- When the user's terminal can open panes, tabs, or sessions, delegate anything beyond a short read-only lookup in one the user can see, not an in-process background subagent (`coordinate`).
+- Delegate independent workstreams when that saves time. Keep routine tasks local.
 
 ## Reply
 
