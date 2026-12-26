@@ -37,7 +37,7 @@ Always fill in the Skills and Questions lines. A worker treats a detailed brief 
 
 - One git worktree per writing agent, created before the agent starts in it. Never run two writers in one worktree.
 - Only the coordinator writes to shared external surfaces: GitHub comments, issues, merges, prod. Workers push their own branch at most.
-- When the user's terminal can open panes, tabs, or sessions, run each delegate in one the user can see, labeled with its task, not as an in-process background subagent. A short read-only lookup may stay in-process. Use the terminal tool's own skill for the commands.
+- When the user's terminal can open panes, tabs, or sessions, run each delegate in one the user can see, labeled with its task, not as an in-process background subagent. Put each PR's reviewer in a split pane alongside that PR's owner in the same tab (instead of opening a new tab) whenever the terminal supports splitting panes, and reuse that pane for re-reviews. A short read-only lookup may stay in-process. Use the terminal tool's own skill for the commands.
 
 ## 4. The loop per PR
 
