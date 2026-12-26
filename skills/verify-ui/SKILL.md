@@ -21,6 +21,7 @@ If the repo has a `verify-<app>` skill, follow it instead of steps 1 to 5.
    For failure UI with a Retry action, exercise both outcomes: keep the dependency unavailable for one retry, then have it recover for another. Trigger the failure through an isolated fixture or controlled response, not by editing live page state. Click Retry through the UI; assert both that the primary action works again and that the old error disappears and stays gone past any fallback delay. If the product hides unwanted content, check the first rendered frame as well as the settled page; the content can flash before the final assertion. Label fixture results separately from signed-in or production verification.
 4. **Capture evidence** after each action, not only at the end:
    - a screenshot that shows which app and page it is;
+   - for visual or layout changes, a matching before screenshot from the base branch or production at the same route, state, and viewport width (or note why no before shot exists, such as a brand-new screen);
    - for every write, the stored value read back through a second, read-only view: an API request or a database query.
 
    Save the files under a gitignored `artifacts/<feature>/`. When reproducing a bug, an expected dialog, loading state, or setup step is not the bug.
