@@ -15,7 +15,7 @@ Don't re-run a passing check unless the code under it changed. Compiling, type c
 1. **State what should change** as something you can observe, plus one thing that must stay the same.
 2. **Run it on the surface its users hit**, in an instance you started from this branch:
    - backend: start the service locally and send the real request with `curl`;
-   - web: open the running app in a browser and walk the flow (`verify-ui`);
+   - web: open the running app in a browser, walk the flow, and capture before and after screenshots when the change alters what users see (`verify-ui`);
    - CLI or script: run the real command;
    - worker, cron job, or webhook: trigger it with a real payload and read back the effect;
    - migration or SQL: apply it to a disposable database and read the rows back.
@@ -27,6 +27,6 @@ If you can't run part of it, say which part you didn't watch. Never offer "tests
 
 **Can't verify at all?** Then the change isn't done. Don't call it done, fixed, complete, or ready, and don't mark its PR ready for review. Say why it can't be verified, what you tried, and what would make it possible (access, a test account, a preview instance, data), and raise it to the user, or to your coordinator if you're a delegate, so you can solve it together. Keep looking for a way meanwhile: a local instance, a scratch fixture shaped like the real input, a read-only production request.
 
-**Record it in the PR.** Put the results in the PR description's `## Verification` section: how you ran it, the request or command (no personal ids, tokens, or account data), the old vs new values when you compared them (a small table works well), and a `Not verified:` line. A reviewer should be able to repeat it.
+**Record it in the PR.** Put the results in the PR description's `## Verification` section: how you ran it, the request or command (no personal ids, tokens, or account data), the old vs new values when you compared them (a small table works well), before and after screenshots of the same screen, state, and viewport for visual or UI changes (or why no before shot exists, such as a brand-new screen), and a `Not verified:` line. A reviewer should be able to repeat it.
 
-In the reply, give the command you ran, what it returned, what the old version returned if you compared, and anything not verified.
+In the reply, give the command you ran, what it returned, what the old version returned if you compared, before and after screenshots when the change is visual, and anything not verified.
