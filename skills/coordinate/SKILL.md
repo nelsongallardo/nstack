@@ -36,6 +36,7 @@ Always fill in the Skills and Questions lines. A worker treats a detailed brief 
 ## 3. Isolation
 
 - One git worktree per writing agent, created before the agent starts in it. Never run two writers in one worktree.
+- As you create resources, record their exact IDs and worktree paths per unit alongside the brief, outside temporary worktrees. Include retries and resources delegates create. Carry the record through handoffs.
 - Only the coordinator writes to shared external surfaces: GitHub comments, issues, merges, prod. Workers push their own branch at most.
 - When the user's terminal can open panes, tabs, or sessions, run each delegate in one the user can see, labeled with its task, not as an in-process background subagent. Put each PR's reviewer in a split pane alongside that PR's owner in the same tab (instead of opening a new tab) whenever the terminal supports splitting panes, and reuse that pane for re-reviews. A short read-only lookup may stay in-process. Use the terminal tool's own skill for the commands.
 
@@ -59,6 +60,15 @@ The verdict comes from a reviewer that didn't write the code, and it covers one 
 - A delegate's question goes to you, never to the user. Answer it from the sources in `core.md` Autonomy, or pick the reversible default and log it. Ask the user only for what `core.md` Autonomy lists, batched in one message.
 - Fresh agents, retries, competing implementations, and unattended runs: [references/running-agents.md](references/running-agents.md).
 - Picking up another session's work, or pausing: [references/pickup-and-pause.md](references/pickup-and-pause.md).
+
+## 6. Clean up each unit
+
+The coordinator runs these steps as soon as a PR is confirmed merged (whoever merged it) or a task finishes without a PR. Do this before starting the next unit. Keep only what ongoing work still needs, such as an owner following a rollout. Repeat when that work ends and before the final reply.
+
+1. Save reports and deliverables outside temporary worktrees. Check the recorded IDs against the current layout and processes. Stop finished delegates, watchers and servers you started for this unit.
+2. Close reviewer splits and owner panes by ID, then any remaining task-created tabs and sessions. Close a parent only if every child belongs to the finished unit. Leave the user's original session, unrelated work and anything with uncertain ownership alone.
+3. From outside each recorded worktree, check `git worktree list --porcelain` and `git -C <path> status --short --untracked-files=all --ignored=matching`. Inspect unfamiliar ignored directories before removal. If the listing is incomplete, keep the tree. Preserve dirty, locked or shared trees and any work that would be lost, including unmerged detached commits or valuable ignored files. Remove safe temporary trees with `git worktree remove <path>`. Never force removal.
+4. Recheck the terminal layout, processes and worktree list. Skip resources already gone. Report anything left open or on disk and why.
 
 ## Reply
 
