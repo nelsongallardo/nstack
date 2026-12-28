@@ -67,7 +67,7 @@ The coordinator runs these steps as soon as a PR is confirmed merged (whoever me
 
 1. Save reports and deliverables outside temporary worktrees. Check the recorded IDs against the current layout and processes. Stop finished delegates, watchers and servers you started for this unit.
 2. Close reviewer splits and owner panes by ID, then any remaining task-created tabs and sessions. Close a parent only if every child belongs to the finished unit. Leave the user's original session, unrelated work and anything with uncertain ownership alone.
-3. From outside each recorded worktree, check `git worktree list --porcelain` and `git -C <path> status --short --untracked-files=all --ignored`. Preserve dirty, locked or shared trees and any work that would be lost, including unmerged detached commits or valuable ignored files. Remove safe temporary trees with `git worktree remove <path>`. Never force removal.
+3. From outside each recorded worktree, check `git worktree list --porcelain` and `git -C <path> status --short --untracked-files=all --ignored=matching`. Inspect unfamiliar ignored directories before removal. If the listing is incomplete, keep the tree. Preserve dirty, locked or shared trees and any work that would be lost, including unmerged detached commits or valuable ignored files. Remove safe temporary trees with `git worktree remove <path>`. Never force removal.
 4. Recheck the terminal layout, processes and worktree list. Skip resources already gone. Report anything left open or on disk and why.
 
 ## Reply
