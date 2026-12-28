@@ -14,6 +14,8 @@ The request sets where you stop:
 - "Merge it", "land the stack", "ship it": all steps. Only a request like these authorizes merging.
 - The user merged it (`follow` mode): steps 6 and 7 only.
 
+For coordinated work, run `coordinate` step 6 after each confirmed merge, including in follow mode, and again when rollout work ends.
+
 Production deploys, production migrations, and promotions wait for the user's go-ahead, unless they granted it for this run. A missing approval is something you wait for, not a blocker to fix.
 
 1. **Read the status.** Run `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,headRefOid,baseRefName` and `gh pr checks <n>`. The first blocker in this order wins:

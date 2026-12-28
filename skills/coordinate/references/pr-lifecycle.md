@@ -11,13 +11,13 @@ Use this variant when a delegate should own its change from "PR open" all the wa
 | Review | Fixes CI (`debug`), addresses comments (`address-review`), one push per batch | Reads reports | Reviews or not |
 | Approved | Reports once, names the approver; keeps handling new comments | Notifies the user: "approved, ready to merge" | Merges (default; the owner never merges unless the user granted it) |
 | Deploying | Follows the rollout (`land`, `follow` mode) with the project's deploy-status tool | Moves the tracker to its "deploying" state | — |
-| Live | Reports with evidence, stops its loop | Verifies the deploy itself, notifies, closes the tracker item, removes the workspace, worktree, and merged branch | — |
+| Live | Reports with evidence, stops its loop | Verifies the deploy itself, notifies, closes the tracker item, finishes cleanup and removes the merged branch | — |
 | Rollout failed | Reports with evidence, never reverts or redeploys | Notifies the user | Decides |
 | PR closed unmerged | Reports, stops | Notifies | — |
 
 Nothing is done, complete, or ready for review until verification has passed: a reviewer's PASS means "go verify". The PR stays a draft until then.
 
-Cleanup waits for a verified deploy, not the merge: the owner still has work while the change rolls out.
+At merge, run [the coordinator's cleanup steps](../SKILL.md#6-clean-up-each-unit) for finished resources, including the reviewer split. Keep what the owner needs to follow the rollout and repeat cleanup when that work ends.
 
 ## The owner's loop
 
